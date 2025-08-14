@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Calculators Hub | BMI, BMR, TDEE & Calories</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4ade80;
+            --warning: #facc15;
+            --danger: #f87171;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-border: rgba(255, 255, 255, 0.5);
+            --text-primary: #333;
+            --text-secondary: #555;
+            --shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+            --transition: all 0.3s ease;
+        }
+
+        .dark-theme {
+            --primary: #4895ef;
+            --secondary: #4361ee;
+            --accent: #4cc9f0;
+            --light: #121212;
+            --dark: #f8f9fa;
+            --card-bg: rgba(30, 30, 36, 0.8);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #f0f0f0;
+            --text-secondary: #ccc;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        .dark-theme body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 100%);
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: 0.3;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px) rotate(360deg);
+                opacity: 0.1;
+            }
+        }
+
+        header {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .logo i {
+            color: var(--accent);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+            padding: 0.5rem 0;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: var(--transition);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .theme-toggle {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-3px) rotate(15deg);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeIn 1s ease;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .calculators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .calculator-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--card-border);
+            transition: var(--transition);
+            animation: slideUp 0.6s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .calculator-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .calculator-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+            color: white;
+            transition: var(--transition);
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+        }
+
+        .calculator-card:hover .calculator-icon {
+            transform: rotateY(15deg) rotateX(10deg) translateZ(20px);
+            box-shadow: 0 15px 25px rgba(67, 97, 238, 0.4);
+        }
+
+        .calculator-icon i {
+            transition: var(--transition);
+        }
+
+        .calculator-card:hover .calculator-icon i {
+            transform: scale(1.1);
+        }
+
+        .calculator-title {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .calculator-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: auto;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .result-container {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 15px;
+            background: rgba(67, 97, 238, 0.1);
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-container.show {
+            display: block;
+        }
+
+        .result-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .result-info {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .info-text {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px dashed rgba(0, 0, 0, 0.1);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .dark-theme .info-text {
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        footer {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 2rem 5%;
+            text-align: center;
+            border-top: 1px solid var(--card-border);
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .footer-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 1.5rem 0;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        .copyright {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bmi-categories {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            gap: 0.5rem;
+        }
+
+        .bmi-category {
+            text-align: center;
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            flex: 1;
+            background: rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+        }
+
+        .dark-theme .bmi-category {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .bmi-category.active {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .bmi-category.underweight {
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .bmi-category.normal {
+            border-bottom: 3px solid var(--success);
+        }
+
+        .bmi-category.overweight {
+            border-bottom: 3px solid var(--warning);
+        }
+
+        .bmi-category.obese {
+            border-bottom: 3px solid var(--danger);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            nav ul {
+                gap: 1.2rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .calculators-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-links {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .calculator-actions {
+                flex-direction: column;
+            }
+
+            .bmi-categories {
+                flex-wrap: wrap;
+            }
+
+            .bmi-category {
+                flex-basis: 45%;
+                margin-bottom: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating particles background -->
+    <div class="particles" id="particles"></div>
+
+    <header>
+        <div class="logo">
+            <i class="fas fa-heartbeat"></i>
+            <span>HealthCalc Hub</span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#bmi">BMI</a></li>
+                <li><a href="#bmr">BMR</a></li>
+                <li><a href="#tdee">TDEE</a></li>
+                <li><a href="#calories">Calories</a></li>
+            </ul>
+        </nav>
+        <button class="theme-toggle" id="themeToggle">
+            <i class="fas fa-moon"></i>
+        </button>
+    </header>
+
+    <div class="container">
+        <section class="hero">
+            <h1>Health Calculators Suite</h1>
+            <p>Calculate your BMI, BMR, TDEE, and daily calorie needs with precision. Our interactive tools help you understand your health metrics and achieve your wellness goals.</p>
+        </section>
+
+        <div class="calculators-grid">
+            <!-- BMI Calculator -->
+            <div class="calculator-card" id="bmi">
+                <div class="calculator-icon">
+                    <i class="fas fa-weight-scale"></i>
+                </div>
+                <h2 class="calculator-title">BMI Calculator</h2>
+                <div class="input-group">
+                    <label for="bmi-weight">Weight (kg)</label>
+                    <input type="number" id="bmi-weight" placeholder="e.g. 70" min="1" value="70">
+                </div>
+                <div class="input-group">
+                    <label for="bmi-height">Height (cm)</label>
+                    <input type="number" id="bmi-height" placeholder="e.g. 175" min="1" value="175">
+                </div>
+                <div class="calculator-actions">
+                    <button class="btn btn-primary" onclick="calculateBMI()">
+                        <i class="fas fa-calculator"></i> Calculate
+                    </button>
+                    <button class="btn btn-secondary" onclick="shareResult('bmi')">
+                        <i class="fas fa-share-alt"></i> Share
+                    </button>
+                </div>
+                <div class="result-container" id="bmi-result">
+                    <div class="result-title">Your BMI Result</div>
+                    <div class="result-value" id="bmi-value">0.0</div>
+                    <div class="result-info" id="bmi-category">Category will appear here</div>
+                    <div class="bmi-categories">
+                        <div class="bmi-category underweight">Underweight<br>&lt; 18.5</div>
+                        <div class="bmi-category normal">Normal<br>18.5 - 24.9</div>
+                        <div class="bmi-category overweight">Overweight<br>25 - 29.9</div>
+                        <div class="bmi-category obese">Obese<br>&gt;= 30</div>
+                    </div>
+                </div>
+                <div class="info-text">
+                    <strong>Formula:</strong> BMI = weight (kg) / [height (m)]². BMI provides a simple numeric measure of body fat based on height and weight.
+                </div>
+            </div>
+
+            <!-- BMR Calculator -->
+            <div class="calculator-card" id="bmr">
+                <div class="calculator-icon">
+                    <i class="fas fa-fire"></i>
+                </div>
+                <h2 class="calculator-title">BMR Calculator</h2>
+                <div class="input-group">
+                    <label>Gender</label>
+                    <div style="display: flex; gap: 1rem;">
+                        <label style="flex: 1; display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="radio" name="bmr-gender" value="male" checked> Male
+                        </label>
+                        <label style="flex: 1; display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="radio" name="bmr-gender" value="female"> Female
+                        </label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="bmr-age">Age (years)</label>
+                    <input type="number" id="bmr-age" placeholder="e.g. 30" min="1" max="120" value="30">
+                </div>
+                <div class="input-group">
+                    <label for="bmr-weight">Weight (kg)</label>
+                    <input type="number" id="bmr-weight" placeholder="e.g. 70" min="1" value="70">
+                </div>
+                <div class="input-group">
+                    <label for="bmr-height">Height (cm)</label>
+                    <input type="number" id="bmr-height" placeholder="e.g. 175" min="1" value="175">
+                </div>
+                <div class="calculator-actions">
+                    <button class="btn btn-primary" onclick="calculateBMR()">
+                        <i class="fas fa-calculator"></i> Calculate
+                    </button>
+                    <button class="btn btn-secondary" onclick="shareResult('bmr')">
+                        <i class="fas fa-share-alt"></i> Share
+                    </button>
+                </div>
+                <div class="result-container" id="bmr-result">
+                    <div class="result-title">Your BMR Result</div>
+                    <div class="result-value" id="bmr-value">0 kcal</div>
+                    <div class="result-info">This is the calories your body needs at rest to maintain vital functions.</div>
+                </div>
+                <div class="info-text">
+                    <strong>Formula:</strong> Mifflin-St Jeor Equation. For men: BMR = 10 × weight(kg) + 6.25 × height(cm) - 5 × age(y) + 5. For women: BMR = 10 × weight(kg) + 6.25 × height(cm) - 5 × age(y) - 161.
+                </div>
+            </div>
+
+            <!-- TDEE Calculator -->
+            <div class="calculator-card" id="tdee">
+                <div class="calculator-icon">
+                    <i class="fas fa-running"></i>
+                </div>
+                <h2 class="calculator-title">TDEE Calculator</h2>
+                <div class="input-group">
+                    <label for="tdee-bmr">Your BMR (kcal)</label>
+                    <input type="number" id="tdee-bmr" placeholder="Enter your BMR" min="1" value="1600">
+                </div>
+                <div class="input-group">
+                    <label for="tdee-activity">Activity Level</label>
+                    <select id="tdee-activity">
+                        <option value="1.2">Sedentary (little or no exercise)</option>
+                        <option value="1.375">Lightly active (light exercise 1-3 days/week)</option>
+                        <option value="1.55" selected>Moderately active (moderate exercise 3-5 days/week)</option>
+                        <option value="1.725">Very active (hard exercise 6-7 days/week)</option>
+                        <option value="1.9">Extra active (very hard exercise & physical job)</option>
+                    </select>
+                </div>
+                <div class="calculator-actions">
+                    <button class="btn btn-primary" onclick="calculateTDEE()">
+                        <i class="fas fa-calculator"></i> Calculate
+                    </button>
+                    <button class="btn btn-secondary" onclick="shareResult('tdee')">
+                        <i class="fas fa-share-alt"></i> Share
+                    </button>
+                </div>
+                <div class="result-container" id="tdee-result">
+                    <div class="result-title">Your TDEE Result</div>
+                    <div class="result-value" id="tdee-value">0 kcal</div>
+                    <div class="result-info">This is the total calories you burn in a day, including all activities.</div>
+                </div>
+                <div class="info-text">
+                    <strong>Formula:</strong> TDEE = BMR × Activity Multiplier. This estimates total daily energy expenditure based on your activity level.
+                </div>
+            </div>
+
+            <!-- Daily Calories Calculator -->
+            <div class="calculator-card" id="calories">
+                <div class="calculator-icon">
+                    <i class="fas fa-apple-alt"></i>
+                </div>
+                <h2 class="calculator-title">Daily Calories</h2>
+                <div class="input-group">
+                    <label for="calories-tdee">Your TDEE (kcal)</label>
+                    <input type="number" id="calories-tdee" placeholder="Enter your TDEE" min="1" value="2200">
+                </div>
+                <div class="input-group">
+                    <label for="calories-goal">Goal</label>
+                    <select id="calories-goal">
+                        <option value="-500">Weight Loss (0.5kg/week)</option>
+                        <option value="-250">Mild Weight Loss (0.25kg/week)</option>
+                        <option value="0" selected>Maintain Weight</option>
+                        <option value="250">Mild Weight Gain (0.25kg/week)</option>
+                        <option value="500">Weight Gain (0.5kg/week)</option>
+                    </select>
+                </div>
+                <div class="calculator-actions">
+                    <button class="btn btn-primary" onclick="calculateCalories()">
+                        <i class="fas fa-calculator"></i> Calculate
+                    </button>
+                    <button class="btn btn-secondary" onclick="shareResult('calories')">
+                        <i class="fas fa-share-alt"></i> Share
+                    </button>
+                </div>
+                <div class="result-container" id="calories-result">
+                    <div class="result-title">Daily Calories Needed</div>
+                    <div class="result-value" id="calories-value">0 kcal</div>
+                    <div class="result-info" id="calories-info">Based on your goal, this is your recommended daily calorie intake.</div>
+                </div>
+                <div class="info-text">
+                    <strong>Note:</strong> Daily Calories = TDEE + Goal Adjustment. A deficit of 500 kcal/day leads to about 0.5kg weight loss per week.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">HealthCalc Hub</div>
+            <p>Your comprehensive health calculation toolkit designed to help you understand your body metrics and achieve your wellness goals.</p>
+            <div class="footer-links">
+                <a href="#"><i class="fas fa-info-circle"></i> About</a>
+                <a href="#"><i class="fas fa-envelope"></i> Contact</a>
+                <a href="#"><i class="fas fa-shield-alt"></i> Privacy</a>
+                <a href="#"><i class="fas fa-file-alt"></i> Terms</a>
+            </div>
+            <div class="copyright">
+                &copy; 2023 HealthCalc Hub. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Random size between 5 and 20px
+                const size = Math.random() * 15 + 5;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Random position
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                
+                // Random animation duration and delay
+                const duration = Math.random() * 20 + 10;
+                const delay = Math.random() * 5;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                
+                // Random color variation
+                const hue = 190 + Math.random() * 20;
+                particle.style.background = `hsl(${hue}, 70%, 60%)`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Theme toggle functionality
+        function setupThemeToggle() {
+            const themeToggle = document.getElementById('themeToggle');
+            const themeIcon = themeToggle.querySelector('i');
+            
+            // Check for saved theme preference
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-theme');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            }
+            
+            themeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark-theme');
+                
+                if (document.body.classList.contains('dark-theme')) {
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    themeIcon.classList.remove('fa-sun');
+                    themeIcon.classList.add('fa-moon');
+                    localStorage.setItem('theme', 'light');
+                }
+            });
+        }
+
+        // BMI Calculation
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('bmi-weight').value);
+            const height = parseFloat(document.getElementById('bmi-height').value) / 100; // convert cm to m
+            
+            if (isNaN(weight) || isNaN(height) || weight <= 0 || height <= 0) {
+                alert('Please enter valid positive numbers for weight and height.');
+                return;
+            }
+            
+            const bmi = weight / (height * height);
+            const resultElement = document.getElementById('bmi-value');
+            const categoryElement = document.getElementById('bmi-category');
+            const resultContainer = document.getElementById('bmi-result');
+            
+            resultElement.textContent = bmi.toFixed(1);
+            
+            let category = '';
+            if (bmi < 18.5) {
+                category = 'Underweight';
+            } else if (bmi < 25) {
+                category = 'Normal weight';
+            } else if (bmi < 30) {
+                category = 'Overweight';
+            } else {
+                category = 'Obese';
+            }
+            
+            categoryElement.textContent = category;
+            resultContainer.classList.add('show');
+            
+            // Update active BMI category
+            document.querySelectorAll('.bmi-category').forEach(el => el.classList.remove('active'));
+            if (bmi < 18.5) {
+                document.querySelector('.bmi-category.underweight').classList.add('active');
+            } else if (bmi < 25) {
+                document.querySelector('.bmi-category.normal').classList.add('active');
+            } else if (bmi < 30) {
+                document.querySelector('.bmi-category.overweight').classList.add('active');
+            } else {
+                document.querySelector('.bmi-category.obese').classList.add('active');
+            }
+        }
+
+        // BMR Calculation
+        function calculateBMR() {
+            const gender = document.querySelector('input[name="bmr-gender"]:checked').value;
+            const age = parseInt(document.getElementById('bmr-age').value);
+            const weight = parseFloat(document.getElementById('bmr-weight').value);
+            const height = parseFloat(document.getElementById('bmr-height').value);
+            
+            if (isNaN(age) || isNaN(weight) || isNaN(height) || 
+                age <= 0 || weight <= 0 || height <= 0) {
+                alert('Please enter valid positive numbers for all fields.');
+                return;
+            }
+            
+            let bmr;
+            if (gender === 'male') {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+            } else {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+            }
+            
+            document.getElementById('bmr-value').textContent = `${Math.round(bmr)} kcal`;
+            document.getElementById('bmr-result').classList.add('show');
+        }
+
+        // TDEE Calculation
+        function calculateTDEE() {
+            const bmr = parseFloat(document.getElementById('tdee-bmr').value);
+            const activity = parseFloat(document.getElementById('tdee-activity').value);
+            
+            if (isNaN(bmr) || bmr <= 0) {
+                alert('Please enter a valid BMR value.');
+                return;
+            }
+            
+            const tdee = bmr * activity;
+            document.getElementById('tdee-value').textContent = `${Math.round(tdee)} kcal`;
+            document.getElementById('tdee-result').classList.add('show');
+        }
+
+        // Daily Calories Calculation
+        function calculateCalories() {
+            const tdee = parseFloat(document.getElementById('calories-tdee').value);
+            const goal = parseInt(document.getElementById('calories-goal').value);
+            
+            if (isNaN(tdee) || tdee <= 0) {
+                alert('Please enter a valid TDEE value.');
+                return;
+            }
+            
+            const calories = tdee + goal;
+            document.getElementById('calories-value').textContent = `${Math.round(calories)} kcal`;
+            
+            let infoText = '';
+            if (goal < 0) {
+                infoText = `To lose weight, aim for ${Math.round(calories)} calories per day.`;
+            } else if (goal > 0) {
+                infoText = `To gain weight, aim for ${Math.round(calories)} calories per day.`;
+            } else {
+                infoText = `To maintain your current weight, aim for ${Math.round(calories)} calories per day.`;
+            }
+            
+            document.getElementById('calories-info').textContent = infoText;
+            document.getElementById('calories-result').classList.add('show');
+        }
+
+        // Share Result Functionality
+        function shareResult(calculatorId) {
+            const resultContainer = document.getElementById(`${calculatorId}-result`);
+            
+            if (!resultContainer.classList.contains('show')) {
+                alert('Please calculate a result first before sharing.');
+                return;
+            }
+            
+            const title = document.querySelector(`#${calculatorId} .calculator-title`).textContent;
+            const resultValue = document.querySelector(`#${calculatorId} .result-value`).textContent;
+            const resultInfo = document.querySelector(`#${calculatorId} .result-info`).textContent;
+            
+            const shareText = `${title} Result:\n${resultValue}\n${resultInfo}\n\nCalculated at HealthCalc Hub`;
+            
+            // Copy to clipboard
+            navigator.clipboard.writeText(shareText).then(() => {
+                alert('Result copied to clipboard! You can now paste it anywhere.');
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                alert('Failed to copy result. Please try again.');
+            });
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            setupThemeToggle();
+            
+            // Add smooth scrolling for navigation links
+            document.querySelectorAll('nav a').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // Add sample calculations on page load for demo
+            setTimeout(() => {
+                calculateBMI();
+                calculateBMR();
+                calculateTDEE();
+                calculateCalories();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
